@@ -166,6 +166,7 @@ This is a fork: `main` mirrors upstream, and the integration branch is `master`.
 - To run the app in a worktree: `npm rebuild electron` and `npx electron-builder install-app-deps`. The SQLite tests are then skipped until `npm rebuild better-sqlite3`.
 - `openspec/` and `.claude/agents/` are tracked although `.claude/` is in `.gitignore`: add new files there with `git add -f`.
 - `workmux` runs outside the sandbox.
+- `npm test` runs outside the sandbox too (about 5 minutes). Inside it, about 150 tests fail on EPERM and blocked network, and the run hangs without a summary. Check `ps` afterwards for a leftover `node --test` process.
 
 ## Code Style and Conventions
 

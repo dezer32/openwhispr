@@ -1,0 +1,91 @@
+# Main-process helpers (src/helpers/)
+
+Loaded when you work in `src/helpers/`. The map of all documents is in the root `CLAUDE.md`.
+
+Before changing a module, read the document its line points to: it holds the module's rules, edge cases and the tests that pin them. Paths starting with `docs/` are relative to the repository root.
+
+- **audioManager.js**: Handles audio device management → `docs/architecture/speech-to-text.md`
+- **clipboard.js**: Cross-platform clipboard operations → `docs/architecture/clipboard-paste.md`
+- **database.js**: SQLite operations for transcription history → `docs/architecture/database-sync.md`
+- **noteUndo.js**: Undo for assistant `update_note` edits. → `docs/architecture/database-sync.md`
+- **debugLogger.js**: Debug logging system with file output
+- **localModelPolicyGate.js**: Main-process authorization for workspace allow lists of local models (`transcription`/`llm.allowedLocalModels`; `null` allows all, `[]` none). → `docs/architecture/local-ai.md`
+- **assemblyAiDictation.js**: AssemblyAI's Dictation API (BYOK model `dictation`), the one batch model on a realtime-only provider (`isStreamingOnlySelection` in `transcriptionRoute.ts`). → `docs/architecture/speech-to-text.md`
+- **elevenLabsTranscription.js**, **elevenLabsStreaming.js**: `transcribeWithElevenLabs` posts a finished recording to ElevenLabs Scribe (`api.elevenlabs.io/v1/speech-to-text`, BYOK provider `elevenlabs`) → `docs/architecture/speech-to-text.md`
+- **sarvamTranscription.js**: Sarvam AI's REST speech-to-text (BYOK `saaras:v4`/`saaras:v3`), used by uploads, retries and dictation's batch fallback. → `docs/architecture/speech-to-text.md`
+- **sarvamRealtimeStreaming.js**: Sarvam's realtime WebSocket (`/speech-to-text-realtime/ws`) → `docs/architecture/speech-to-text.md`
+- **geminiLiveStreaming.js**: Google's Live API socket for dictation and Note Recording, direct with the user's key or through the OpenWhispr gateway. → `docs/architecture/speech-to-text.md`
+- **meetingCaptureClock.js**: Capture times for meeting audio. → `docs/architecture/meeting-transcription.md`
+- **providerHttpErrors.js**: Pure ESM classifier for BYOK provider failures (transcription and AI models), shared by main (require(esm)) → `docs/architecture/speech-to-text.md`
+- **selfHostedMeetingTranscription.js**: Pure ESM helper for live Note Recording against a self-hosted speech server, loaded by main through `require(esm)`. → `docs/architecture/meeting-transcription.md`
+- **systemProxyWebSocket.js**, **httpProxyTunnel.js**: `withSystemProxyAgent(url, options)` makes a streaming client's `ws` connection follow the system proxy or PAC script, which Node's sockets otherwise ignore. → `docs/architecture/speech-to-text.md`
+- **llmRequestTimeout.js**: Deadlines for AI requests. → `docs/architecture/chat-and-ai.md`
+- **devServerManager.js**: Vite dev server integration
+- **dockManager.js**: Single owner of the macOS Dock icon → `docs/architecture/startup-and-policy.md`
+- **dragManager.js**: Window dragging functionality
+- **quitSave.js**: Before a quit, a restart or an update install, asks the control panel page to store what only it holds (`window.savePendingNoteEdits` in… → `docs/architecture/startup-and-policy.md`
+- **environment.js**: Environment variable and OpenAI API management
+- **hotkeyManager.js**: Global hotkey registration and management → `docs/architecture/hotkeys.md`
+- **linuxDbusService.js**: Universal Linux session D-Bus server (`com.openwhispr.App` at `/com/openwhispr/App`) → `docs/architecture/hotkeys.md`
+- **linuxCliControl.js**: Parses and dispatches non-focus-stealing CLI control flags (`--toggle-dictation`, `--start-dictation`, `--stop-dictation`, `--cancel-dictation`,… → `docs/architecture/hotkeys.md`
+- **linuxConfigFile.js**: Shared symlink-safe, `uid`/`gid`-preserving, `fsync` atomic config writer used by `hyprlandShortcut.js` and `cosmicShortcut.js` → `docs/architecture/hotkeys.md`
+- **linuxKeysyms.js**: Shared Electron accelerator → X11/XKB keysym conversion and shifted punctuation handling used across Linux shortcut backends → `docs/architecture/hotkeys.md`
+- **cosmicShortcut.js**: Native COSMIC Wayland shortcut integration (`$XDG_CONFIG_HOME/cosmic/com.system76.CosmicSettings.Shortcuts/v1/custom` RON map watched by `cosmic-comp` via… → `docs/architecture/hotkeys.md`
+- **gnomeShortcut.js**: GNOME Wayland global shortcut integration → `docs/architecture/hotkeys.md`
+- **hyprlandShortcut.js**: Hyprland Wayland global shortcut integration → `docs/architecture/hotkeys.md`
+- **kdeShortcut.js**: KDE Wayland global shortcut integration → `docs/architecture/hotkeys.md`
+- **autoStart.js**: Single entry point for launch at login, used by `ipcHandlers.js` and `main.js` → `docs/architecture/startup-and-policy.md`
+- **autoStartPolicy.js**: Electron-free launch-at-login and relaunch decisions → `docs/architecture/startup-and-policy.md`
+- **windowsSandboxStartup.js**: Electron-free handling of a Windows launch whose sandboxed processes die before the main window loads (#2555): `loadFile` then rejects with `ERR_FAILED… → `docs/architecture/startup-and-policy.md`
+- **startupFailureLog.js**: `userData/logs/startup-failure.log`, written at every log level from before app ready: each recorded startup exit, the failure (error, errno, stage, exits) → `docs/architecture/startup-and-policy.md`
+- **linuxAutostart.js**: Launch-at-login on Linux via an XDG autostart entry → `docs/architecture/startup-and-policy.md`
+- **ipcHandlers.js**: Centralized IPC handler registration
+- **oauthDeepLinkGuard.js**: Browser sign-in PKCE guard and callback validator (Google, Microsoft, Apple, SSO). → `docs/architecture/startup-and-policy.md`
+- **windowsKeyManager.js**: Windows Push-to-Talk support with native key listener → `docs/architecture/hotkeys.md`
+- **meetingDetectionEngine.js**: Orchestrates meeting detection from all sources → `docs/architecture/meeting-detection.md`
+- **managedDevicePolicy.js / effectivePolicyManager.js**: Reads administrator-controlled device policy (forced macOS preferences, 64-bit HKLM registry, root-owned Linux policy.json and device.json) → `docs/architecture/startup-and-policy.md`
+- **localDataWipe.js**: Single source-of-truth inventory for offboarding wipes (`WipeLocalDataOnLaunch` MDM token or managed workspace removal, #3323). → `docs/architecture/startup-and-policy.md`
+- **meetingProcessDetector.js**: Detects running meeting apps → `docs/architecture/meeting-detection.md`
+- **audioActivityDetector.js**: Detects microphone usage for unscheduled meetings → `docs/architecture/meeting-detection.md`
+- **processListCache.js**: Shared singleton process list cache (5s TTL, `ps-list` npm) → `docs/architecture/meeting-detection.md`
+- **meetingCaptureApps.js**: Names the app behind a capture PID for meeting detection, from `processListCache`: macOS takes the outermost `.app` bundle in the executable path (ps-list… → `docs/architecture/meeting-detection.md`
+- **meetingEchoLeakDetector.js**: Audio-layer echo analysis for meeting recordings — O(1) → `docs/architecture/meeting-transcription.md`
+- **meetingMicGate.js**: Pure RMS/peak chunk stats + the meeting mic gate verdict (`send` / `zero` for streaming, `send` / `skip` for local) → `docs/architecture/meeting-transcription.md`
+- **meetingMicHoldback.js**: Pure holdback/retract policy for risky mic finals — pending-final partition, retract window, risky-profile classifier, text-layer duplicate check,… → `docs/architecture/meeting-transcription.md`
+- **meetingAuditLog.js**: Local JSON Lines audit log of meeting recordings for IT log collectors (#3029) → `docs/architecture/meeting-transcription.md`
+- **meetingConnectionStartup.js**: Retries a meeting start's streaming connection (`connectMeetingWithRetry`, called from `startMeetingTranscription`). → `docs/architecture/meeting-transcription.md`
+- **meetingUsageMeter.js**: Meters OpenWhispr Cloud meeting time (Note Recording mode `openwhispr`) → `docs/architecture/meeting-transcription.md`
+- **meetingFragmentFilter.js**: Drops meeting finals of four characters or fewer whose letters are in a script none of the meeting's languages use (the set language, or the spoken… → `docs/architecture/meeting-transcription.md`
+- **googleCalendarManager.js**: Google Calendar sync (REST, OAuth via `googleCalendarOAuth.js`) → `docs/architecture/calendars.md`
+- **microsoftCalendarManager.js**: Microsoft Calendar sync via Graph API (OAuth via `microsoftCalendarOAuth.js`) → `docs/architecture/calendars.md`
+- **appleCalendarManager.js**: Apple Calendar (EventKit) → `docs/architecture/calendars.md`
+- **calendarCacheWindow.js**: `CALENDAR_LOOKBACK_DAYS` (3) → `docs/architecture/calendars.md`
+- **calendarReminderScheduler.js**: Provider-agnostic meeting reminder scheduling over the shared `calendar_events` table (provider-scoped reset keys, so one provider's disconnect doesn't… → `docs/architecture/calendars.md`
+- **calendarSyncInterval.js**: Shared interval runner for the REST providers — exponential backoff (2min → 4min → 8min → cap 30min on consecutive failures, reset on success) → `docs/architecture/calendars.md`
+- **oauthLoopbackFlow.js**: Shared PKCE auth-code flow over an ephemeral 127.0.0.1 server, used by both calendar OAuth helpers → `docs/architecture/calendars.md`
+- **menuManager.js**: Application menu management
+- **toneAppCategories.js**: Tone & Style's app classifier (pure, `test/helpers/toneAppCategories.test.js`): an app identity, window title and page host map to `personal`, `work`,… → `docs/architecture/tone-style.md`
+- **tray.js**: System tray icon and menu
+- **markdownMirror.js**, **noteFilesSync.js**, **notePlacement.js**: "Save notes as files". → `docs/architecture/notes.md`
+- **whisper.js**: Local whisper.cpp integration and model management → `docs/architecture/speech-to-text.md`
+- **parakeet.js**: NVIDIA Parakeet model management via sherpa-onnx → `docs/architecture/speech-to-text.md`
+- **parakeetServer.js**: sherpa-onnx CLI wrapper for transcription → `docs/architecture/speech-to-text.md`
+- **qdrantManager.js**: Qdrant vector DB sidecar process lifecycle (spawn, health check, shutdown) → `docs/architecture/local-ai.md`
+- **semanticSearchLifecycle.js**: Single owner of the semantic search resources — starts Qdrant and the embedding model on demand, drains the SQLite change journal, and releases both after 5… → `docs/architecture/local-ai.md`
+- **llamaServer.js**: The one shared llama-server, holding one model. → `docs/architecture/local-ai.md`
+- **localEmbeddings.js**: Local text embedding via ONNX Runtime + all-MiniLM-L6-v2 (384-dim vectors) → `docs/architecture/local-ai.md`
+- **vectorIndex.js**: Qdrant collection management — upsert, delete, search → `docs/architecture/local-ai.md`
+- **windowConfig.js**: Centralized window configuration
+- **plasmaWorkAreas.js**: Per-monitor work areas on KDE Plasma. → `docs/architecture/platforms.md`
+- **windowManager.js**: Window creation and lifecycle management
+- **agentWindowManager.js**: The assistant's own window (`?agent=true`, see §17): created hidden once the normal app is up and kept alive while hidden, shown bottom-center on the… → `docs/architecture/agent-window.md`
+- **agentWindowPlacement.js**: Electron-free geometry for the agent window: the layout sizes and the bottom-center anchor, lifted above a center-docked dictation pill (above the whole… → `docs/architecture/agent-window.md`
+- **annotateWindowManager.js**, **annotateTargets.js**, **annotateDelivery.js**, **captureStorage.js**: Screen Annotation (Beta, opt-in; Settings → Shortcuts → Screen Annotation). → `docs/architecture/screen-annotation.md`
+- **cliBridge.js**: Loopback HTTP server on ports 8200–8219, bearer-token auth (token at `~/.openwhispr/cli-bridge.json`), 127.0.0.1-only. → `docs/architecture/cli-bridge.md`
+- **connectors/**: Agent connectors → `connectors/CLAUDE.md`
+- **skills/**: The assistant Skills library (Integrations → Skills), in the open Agent Skills format: a folder holding `SKILL.md` (a YAML header with `name` and… → `skills/CLAUDE.md`
+- **postMigrationDetector.js**: Detects users returning from the pre-Gizmo bundle ID via a `.bundle-migrated` sentinel in userData; consumed by `ipcHandlers.js` to drive the… → `docs/architecture/ui.md`
+- **permissionGuideManager.js**: macOS onboarding permission overlay — a frameless always-on-top window anchored to the bottom of the System Settings window (placement in… → `docs/architecture/ui.md`
+- **computerProfile.js**: Reads the computer for onboarding's local setup in the main process, cached (`get-computer-profile`): model name (never the hostname or serial), chip or… → `docs/architecture/ui.md`
+- **localSetupSpace.js**: Free disk space for local setup (`get-local-setup-space`) → `docs/architecture/ui.md`
+- **templatePrompts.js**: Pure compiler from a note template or action to the system prompt the model receives (see Note Templates and Actions). → `docs/architecture/notes.md`

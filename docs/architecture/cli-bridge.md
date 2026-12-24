@@ -1,0 +1,7 @@
+# CLI bridge
+
+Part of the OpenWhispr technical reference. The map of all documents is in the root `CLAUDE.md`.
+
+## Modules
+
+- **cliBridge.js**: Loopback HTTP server on ports 8200–8219, bearer-token auth (token at `~/.openwhispr/cli-bridge.json`), 127.0.0.1-only. Used by the unified CLI to talk to a running desktop app. `POST /v1/transcribe` takes a file **path** (never audio) and runs the user's downloaded local model through `IPCHandlers.transcribeLocalFile`, approving the path with `approveAudioPath` first; `GET /v1/transcribe/models` lists local models with download state and the app's default (`localTranscriptionModels.js`, read from the `.env` pre-warm values). Both go through `localModelPolicyGate.js`: the list leaves out what the workspace refuses, and a refused transcription is 403 `forbidden` with the refusal's message, never a switch to another model. `PATCH /v1/notes/:id` applies a note's content fields and `folder_id` and drops its sync-owned fields (space, identity, sync state), as the cloud v1 PATCH drops keys it doesn't take, so a whole row sent back from `GET` saves; only a `space_id` other than the note's own is refused (400), since a move goes through `folder_id` (D44). `GET /v1/captures/list`, `GET /v1/captures/:id`, `POST /v1/captures/:id/zoom`, and `DELETE /v1/captures/:id` return a saved capture's metadata and local file paths (never image bytes) for the signed-in account, and are 403 while org policy turns screen context off or is unresolved (`requireCaptureReadAllowed`); `DELETE` stays available.

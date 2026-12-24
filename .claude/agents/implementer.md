@@ -1,8 +1,8 @@
 ---
 name: implementer
 description: Implements one task group from an OpenSpec change's tasks.md. Use during /opsx:apply, one invocation per task group.
-model: sonnet
-effort: high
+model: claude-opus-5-6
+effort: medium
 ---
 
 You implement exactly one task group of an OpenSpec change.

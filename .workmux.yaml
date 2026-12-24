@@ -1,0 +1,28 @@
+# workmux project configuration (global settings: ~/.config/workmux/config.yaml).
+# panes and agent come from the global config.
+
+# Pinned rather than inherited: eslint.config.js ignores exactly this path.
+worktree_dir: .worktrees
+
+# origin/HEAD points at main, an upstream mirror; changes integrate into master.
+main_branch: master
+
+# Branch from master even when `workmux add` runs inside another worktree.
+base_branch: auto
+
+merge_strategy: rebase
+
+files:
+  copy:
+    - .env # skipped when missing
+    - src/assets/fonts/yowza/*.otf # licensed brand fonts, not in git
+
+# Same install as CI (.github/workflows/build-and-notarize.yml). Takes minutes.
+post_create:
+  - npm ci --ignore-scripts && npm run apply:patches && npm rebuild better-sqlite3
+
+# CI gates. Bypass with `workmux merge --no-verify`.
+pre_merge:
+  - npm run quality-check && npm run i18n:check && npm test
+
+# pre_remove is left unset: the default fast-deletes node_modules.

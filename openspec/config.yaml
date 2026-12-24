@@ -1,0 +1,40 @@
+schema: spec-driven
+
+context: |
+  OpenWhispr is an Electron desktop app for macOS, Windows and Linux.
+  This repository is a fork: `main` mirrors upstream and is never committed to; the integration branch is `master`.
+  Before writing a design, read the `docs/architecture/` documents that CLAUDE.md's Documentation Map lists for the areas the change touches.
+  A change that alters behavior a document describes updates that document in the same change.
+  Only macOS can be run and checked on this machine; Windows and Linux behavior is checked by reading code and CI.
+  Write all artifacts in English.
+rules:
+  proposal:
+    - Name the affected platforms (macOS, Windows, Linux) and say why the others are untouched
+    - State the non-goals
+    - Scope the change to one pull request; if it needs more, split it into several changes
+  specs:
+    - Specify only observable behavior (UI, IPC responses, files on disk, database rows), never function or module names
+    - Give errors, platform differences and offline behavior their own scenarios
+  design:
+    - List the docs/architecture documents read and the ones this change updates
+    - For each new IPC channel, setting, sidecar or userData/cache/temp store, follow the matching rule in CLAUDE.md "Adding New Features"
+    - Record the alternatives considered and why they were rejected
+  tasks:
+    - Each task names the files it touches and a command that verifies it
+    - Mark which task groups touch disjoint files
+    - New UI strings get keys in all 11 locale files under src/locales/, verified with npm run i18n:check
+    - Include a task that updates the affected docs/architecture document
+    - The last group is "Verification" with npm run quality-check, npm run i18n:check and npm test
+operations:
+  apply:
+    guidance:
+      - Implement only inside the change's worktree, `.worktrees/<change>`. If the working directory is the main tree, stop and print the `workmux add <change> -w -u -p "..."` command from CLAUDE.md instead of implementing.
+      - Delegate each task group to the implementer subagent
+      - Run test suites, linters and builds through the test-runner subagent
+      - Mark a task done only after its check has been run and its output shown. A check that is named but not run does not count.
+      - A task whose check cannot run here (Windows, Linux, a signed build, an OpenWhispr Cloud account) stays open and is reported as such.
+      - Commit after each task group with a conventional commit message
+  archive:
+    guidance:
+      - Archive inside the change's worktree with the openspec archive CLI, not by moving files
+      - Run openspec validate <change> --strict before archiving

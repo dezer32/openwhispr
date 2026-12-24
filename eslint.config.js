@@ -12,6 +12,7 @@ module.exports = [
       "openwhispr-mobile/**", // mobile has its own ESLint configuration
       "src/**", // src has its own config
       "model-registry/compat/**", // frozen copies of released catalog readers
+      ".worktrees/**", // workmux worktrees (.workmux.yaml)
     ],
   },
   // Main process files (CommonJS)

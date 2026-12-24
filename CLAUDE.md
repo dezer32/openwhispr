@@ -152,6 +152,21 @@ UI icons come from `src/components/icons/` (vendored Nucleo core outline compone
 - `npm run i18n:check`: translation key coverage
 - `npm run pack`: unsigned local build
 
+## OpenSpec and workmux
+
+This is a fork: `main` mirrors upstream, and the integration branch is `master`. Each OpenSpec change is implemented in its own worktree, `.worktrees/<change>`, branched from `master`.
+
+1. Propose in the main tree without committing, then run `openspec validate <change> --strict`.
+2. Start the worktree: `workmux add <change> -w -u -p "Commit openspec/changes/<change>, then /openspec-apply-change <change>"`.
+3. Apply, verify and archive inside the worktree.
+4. Run `workmux rebase` if `master` moved, then `workmux merge`.
+
+- `-w -u` carries every uncommitted change of the main tree into the worktree: run `git status` first. Missing files are in `git stash list`, under "workmux: moving changes to …".
+- `post_create` installs dependencies the way CI does and takes minutes. `pre_merge` runs the CI gates (`quality-check`, `i18n:check`, `npm test`); `workmux merge --no-verify` skips them.
+- To run the app in a worktree: `npm rebuild electron` and `npx electron-builder install-app-deps`. The SQLite tests are then skipped until `npm rebuild better-sqlite3`.
+- `openspec/` and `.claude/agents/` are tracked although `.claude/` is in `.gitignore`: add new files there with `git add -f`.
+- `workmux` runs outside the sandbox.
+
 ## Code Style and Conventions
 
 - Use TypeScript for new React components
